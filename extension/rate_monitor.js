@@ -1,4 +1,5 @@
 (() => {
+    const extensionApi = globalThis.browser ?? chrome;
     const watchedRoots = new Map();
     const media = new Set();
     // Shared only with scripts from this extension in the frame's isolated world.
@@ -14,7 +15,7 @@
         queueMicrotask(() => {
             scheduled = false;
             try {
-                chrome.runtime.sendMessage({ type: 'prc-refresh-icon' }).catch(() => {});
+                extensionApi.runtime.sendMessage({ type: 'prc-refresh-icon' }).catch(() => {});
             } catch {
                 // The extension may have been reloaded while this page was open.
             }

@@ -1,4 +1,7 @@
-importScripts('content_main.js');
+// Firefox loads both scripts in order on its background page.
+if (typeof importScripts === 'function') {
+    importScripts('content_main.js');
+}
 
 const commandSteps = new Map([
     ['slower', -0.1],
@@ -13,11 +16,11 @@ let baseIcon;
 async function showRateIcon(tabId, rate) {
     const rounded = Number.isFinite(rate) ? Number(rate.toFixed(2)) : 1;
     if (rounded === 1) {
-        await chrome.action.setIcon({ tabId, path: 'icon-48x48.png' });
+        await extensionApi.action.setIcon({ tabId, path: 'icon-48x48.png' });
         return;
     }
 
-    baseIcon ??= fetch(chrome.runtime.getURL('icon-48x48.png'))
+    baseIcon ??= fetch(extensionApi.runtime.getURL('icon-48x48.png'))
         .then(response => response.blob())
         .then(blob => createImageBitmap(blob));
     const image = await baseIcon;
@@ -33,7 +36,7 @@ async function showRateIcon(tabId, rate) {
     ctx.strokeText(String(rounded), 45, 44, 40);
     ctx.fillStyle = '#fff';
     ctx.fillText(String(rounded), 45, 44, 40);
-    await chrome.action.setIcon({ tabId, imageData: ctx.getImageData(0, 0, 48, 48) });
+    await extensionApi.action.setIcon({ tabId, imageData: ctx.getImageData(0, 0, 48, 48) });
 }
 
 function onRateCommand(command, tab) {
@@ -43,7 +46,7 @@ function onRateCommand(command, tab) {
     }
 
     const targetTab = tab?.id === undefined
-        ? chrome.tabs.query({ active: true, currentWindow: true }).then(([activeTab]) => activeTab)
+        ? extensionApi.tabs.query({ active: true, currentWindow: true }).then(([activeTab]) => activeTab)
         : Promise.resolve(tab);
 
     // Read the latest rate after any earlier keypress has been applied.
@@ -61,7 +64,7 @@ function onRateCommand(command, tab) {
     return pending;
 }
 
-chrome.commands.onCommand.addListener(onRateCommand);
+extensionApi.commands.onCommand.addListener(onRateCommand);
 
 async function refreshRateIcon(tabId) {
     try {
@@ -72,7 +75,7 @@ async function refreshRateIcon(tabId) {
     }
 }
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+extensionApi.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const tabId = sender.tab?.id;
     if (message.type === 'prc-refresh-icon' && tabId !== undefined) {
         refreshRateIcon(tabId).then(() => sendResponse(true));
@@ -80,7 +83,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
 });
 
-chrome.tabs.onUpdated.addListener((tabId, change) => {
+extensionApi.tabs.onUpdated.addListener((tabId, change) => {
     if (change.status === 'loading') {
         showRateIcon(tabId).catch(() => {});
     }
