@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add a separate Manifest V3 ZIP for desktop Firefox 142+.
+- Check the Firefox package with web-ext lint and attach both browser builds to future GitHub releases.
+
 ## 1.0.0
 
 - First packaged Manifest V3 release.
