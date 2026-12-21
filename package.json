@@ -3,10 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "lint": "oxlint --deny-warnings extension",
-    "build": "bash scripts/build.sh"
+    "lint": "oxlint --deny-warnings extension scripts",
+    "build": "bash scripts/build.sh chromium",
+    "build:firefox": "bash scripts/build.sh firefox",
+    "lint:firefox": "web-ext lint --warnings-as-errors --source-dir dist/media-playback-speed-firefox-$npm_package_version.zip"
   },
   "devDependencies": {
-    "oxlint": "1.94.0"
+    "oxlint": "1.94.0",
+    "web-ext": "10.10.0"
   }
 }

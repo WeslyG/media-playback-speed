@@ -5,6 +5,7 @@
   },
   "globals": {
     "chrome": "readonly",
+    "extensionApi": "readonly",
     "getOrSetTabMediaRate": "readonly",
     "stepMediaRate": "readonly"
   },

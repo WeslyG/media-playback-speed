@@ -19,6 +19,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
   build:
+    name: Chromium ZIP
     needs: lint
     runs-on: ubuntu-latest
     steps:
@@ -36,18 +37,39 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: extension
+          name: extension-chromium
           path: dist/*.zip
+          if-no-files-found: error
+  firefox:
+    name: Firefox ZIP and web-ext lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Build Firefox ZIP
+        run: npm run build:firefox
+      - name: Run web-ext lint on the Firefox ZIP
+        run: npm run lint:firefox
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-firefox
+          path: dist/media-playback-speed-firefox-*.zip
+          if-no-files-found: error
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build, firefox]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: extension
+          pattern: extension-*
+          merge-multiple: true
           path: dist
       - name: Publish release
         env:

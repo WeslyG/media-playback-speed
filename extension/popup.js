@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     });
 
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const [tab] = await extensionApi.tabs.query({ active: true, currentWindow: true });
     if (tab?.id !== undefined) {
         tabId = tab.id;
         await updateRate(null);

@@ -1,3 +1,6 @@
+// Use the promise-based namespace in both browsers.
+const extensionApi = globalThis.browser ?? chrome;
+
 function readOrSetMediaRate(rate, useTrackedMedia) {
     const videos = [];
     const audios = [];
@@ -48,10 +51,10 @@ function readOrSetMediaRate(rate, useTrackedMedia) {
     } : null;
 }
 
-// Called by the popup and by the service worker through importScripts().
+// Shared by the popup and the background scripts.
 // oxlint-disable-next-line no-unused-vars
 async function getOrSetTabMediaRate(tabId, rate = null, useTrackedMedia = false) {
-    const frames = await chrome.scripting.executeScript({
+    const frames = await extensionApi.scripting.executeScript({
         target: { tabId, allFrames: true },
         func: readOrSetMediaRate,
         args: [rate, useTrackedMedia]
